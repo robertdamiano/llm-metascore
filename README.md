@@ -23,10 +23,6 @@ Repository secrets:
 
 The workflow also commits `.github/keepalive` after 50 quiet days, so GitHub does not disable the schedule.
 
-## Moving from the old app
-
-After the first deploy, run the **Remove old backend** workflow once to delete the old Cloud Functions and block Firestore access.
-
 ## License
 
 MIT
