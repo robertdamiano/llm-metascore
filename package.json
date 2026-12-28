@@ -1,37 +1,16 @@
 {
   "name": "llm-metascore",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "postinstall": "patch-package",
-    "firebase:deploy": "firebase deploy"
+    "build": "node src/build.mjs",
+    "test": "node --test"
   },
-  "dependencies": {
-    "@types/markdown-it": "14.1.2",
-    "acorn": "8.15.0",
-    "cheerio": "^1.0.0",
-    "firebase-admin": "^11.11.0",
-    "markdown-it": "14.1.0",
-    "next": "^15.5.7",
-    "protobufjs": "7.2.4",
-    "react": "^19.1.2",
-    "react-dom": "^19.1.2"
+  "engines": {
+    "node": "22"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "^15.5.7",
-    "firebase-tools": "14.26.0",
-    "patch-package": "^8.0.1",
-    "tailwindcss": "^4",
-    "typescript": "^5"
+    "firebase-tools": "16.0.1"
   }
 }

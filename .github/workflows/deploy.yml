@@ -4,6 +4,15 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: "41 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
 
 jobs:
   deploy:
@@ -16,35 +25,46 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
+          node-version: "22"
+          cache: "npm"
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Functions dependencies
-        run: cd functions && npm ci
+      - name: Test
+        run: npm test
 
-      - name: Lint
-        run: npm run lint
-
-      - name: Create .env file for deployment
-        run: |
-          echo "ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }}" > .env
-
-      - name: Build Next.js
+      - name: Build page from today's scores
         run: npm run build
-
-      - name: Build Firebase Functions
-        run: cd functions && npm run build
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS }}
 
-      - name: Enable Firebase Web Frameworks
-        run: npx firebase experiments:enable webframeworks
+      - name: Deploy Hosting to Firebase
+        run: npx firebase deploy --only hosting --project llm-metascore
 
-      - name: Deploy to Firebase
-        run: npx firebase deploy
+  # GitHub disables schedules in public repos after 60 days without activity.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Commit when the repository has been quiet for 50 days
+        run: |
+          if [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt $(( 50 * 86400 )) ]; then
+            date -u +%F > .github/keepalive
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/keepalive
+            git commit -m "Keep daily schedule active"
+            git push
+          fi
