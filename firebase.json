@@ -1,6 +1,8 @@
 {
   "hosting": {
-    "public": "dist"
+    "public": "dist",
+    "cleanUrls": true,
+    "headers": [{ "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }]
   },
   "firestore": {
     "rules": "firestore.rules"

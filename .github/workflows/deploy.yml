@@ -5,7 +5,7 @@ on:
     branches:
       - main
   schedule:
-    - cron: "41 13 * * *"
+    - cron: "41 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -34,7 +34,7 @@ jobs:
       - name: Test
         run: npm test
 
-      - name: Build page from today's scores
+      - name: Build pages from current scores and status
         run: npm run build
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -65,6 +65,6 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add .github/keepalive
-            git commit -m "Keep daily schedule active"
+            git commit -m "Keep schedule active"
             git push
           fi
